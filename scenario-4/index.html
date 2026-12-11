@@ -509,14 +509,14 @@ a{color:inherit}
   <div class="drag"></div>
   <div><h3>Choose a State</h3><p class="st">Each state sets its own age rule.</p></div>
   <div class="sl-list">
-    <div class="sl-item" id="sl-az">Arizona</div>
-    <div class="sl-item">Connecticut</div>
-    <button type="button" class="sl-item link" data-go="next">Florida</button>
-    <div class="sl-item">Georgia</div>
-    <div class="sl-item">Maryland</div>
-    <div class="sl-item">Ohio</div>
-    <div class="sl-item">Pennsylvania</div>
-    <div class="sl-item">West Virginia</div>
+    <button type="button" class="sl-item link" data-act="pick-state" data-st="az">Arizona</button>
+    <button type="button" class="sl-item link" data-act="pick-state" data-st="ct">Connecticut</button>
+    <button type="button" class="sl-item link" data-act="pick-state" data-st="fl">Florida</button>
+    <button type="button" class="sl-item link" data-act="pick-state" data-st="ga">Georgia</button>
+    <button type="button" class="sl-item link" data-act="pick-state" data-st="md">Maryland</button>
+    <button type="button" class="sl-item link" data-act="pick-state" data-st="oh">Ohio</button>
+    <button type="button" class="sl-item link" data-act="pick-state" data-st="pa">Pennsylvania</button>
+    <button type="button" class="sl-item link" data-act="pick-state" data-st="wv">West Virginia</button>
   </div>
 </div>
 </div></div>
@@ -594,6 +594,27 @@ a{color:inherit}
     setUrl('site'); showScreen('s-gate');
   }
 
+  // ---- state data (age rule + the dispensary a visitor is assigned to) ----
+  var STATES={
+    az:{n:'Arizona',ab:'AZ',age:'18+',city:'Phoenix'},
+    ct:{n:'Connecticut',ab:'CT',age:'21+',city:'Hartford'},
+    fl:{n:'Florida',ab:'FL',age:'18+',city:'Tallahassee'},
+    ga:{n:'Georgia',ab:'GA',age:'18+',city:'Atlanta'},
+    md:{n:'Maryland',ab:'MD',age:'18+',city:'Baltimore'},
+    oh:{n:'Ohio',ab:'OH',age:'21+',city:'Columbus'},
+    pa:{n:'Pennsylvania',ab:'PA',age:'18+',city:'Philadelphia'},
+    wv:{n:'West Virginia',ab:'WV',age:'21+',city:'Charleston'}
+  };
+  var ZIP2ST={'85':'az','86':'az','06':'ct','32':'fl','33':'fl','34':'fl','30':'ga','31':'ga','20':'md','21':'md','43':'oh','44':'oh','45':'oh','15':'pa','16':'pa','17':'pa','18':'pa','19':'pa','24':'wv','25':'wv','26':'wv'};
+  function pickState(k,zip){
+    var st=STATES[k];if(!st)return;
+    var tag=$('#s-age .gtag .l');if(tag)tag.lastChild.textContent=(zip?zip+', ':'')+st.n;
+    var em=$('#s-age .hl em');if(em)em.textContent=st.age;
+    var sub=$('#s-age .sub');if(sub)sub.textContent='to browse dispensaries in '+st.n+'.';
+    var u=$('#s-home .subnav u');if(u)u.textContent=st.city+', '+st.ab;
+    var t=$('#toast .t');if(t&&t.firstChild)t.firstChild.nodeValue='You\u2019re shopping at '+st.city+', '+st.ab+'.';
+  }
+
   var hist=['google'];
   var go={
     'google':function(){setUrl(FLOW>=4?'site':'google');showScreen(START);if(FLOW===2){permMode='geo';$('#perm2').classList.remove('hidden')}
@@ -603,7 +624,7 @@ a{color:inherit}
     'gate-geo':function(){gate('geo')},
     'gate-ip':function(){gate('ip')},
     'change':function(){setUrl('site');window.__zipReset&&window.__zipReset();showScreen('s-change')},
-    'zip':function(){var z=(window.__zip&&window.__zip())||'',ok=/^8[56]/.test(z);if(ok){var t=$('#s-age .gtag .l');if(t)t.lastChild.textContent=z+', Arizona';setUrl('site');showScreen('s-age')}else{setUrl('site');showScreen('s-ns')}},
+    'zip':function(){var z=(window.__zip&&window.__zip())||'',k=ZIP2ST[z.slice(0,2)];setUrl('site');if(k){pickState(k,z);showScreen('s-age')}else{showScreen('s-ns')}},
     'change-filled':function(){$('#fld-empty').classList.add('hidden');$('#fld-full').classList.remove('hidden')},
     'dir':function(){setUrl('site');showScreen('s-dir')},
     'det':function(){setUrl('site');showScreen('s-det')},
@@ -631,6 +652,7 @@ a{color:inherit}
     var a=el.dataset.act;
     if(a==='accept-cookies')sheet(null,false);
     else if(a==='open-states')sheet('#sh-states',true);
+    else if(a==='pick-state'){pickState(el.dataset.st);navigate('age')}
     else if(a==='perm-allow'){permMode='geo';$('#perm2').classList.add('hidden')}
     else if(a==='perm-deny'){permMode='geo';$('#perm2').classList.add('hidden')}
     else if(a==='open-perm3')$('#perm3').classList.remove('hidden');
@@ -653,7 +675,6 @@ a{color:inherit}
     }
   });
 
-  if(FLOW===4){var az=$('#sl-az');az.classList.add('link');az.setAttribute('data-go','age');az.setAttribute('role','button');var fl=document.querySelector('#sh-states .sl-item[data-go="next"]');fl&&(fl.removeAttribute('data-go'),fl.classList.remove('link'))}
   // start
 
 (function(){
